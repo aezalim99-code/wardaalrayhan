@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>وردة الريحان</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        rayhan: {
+                            950: '#24083d',
+                            900: '#3b125e',
+                            800: '#4a1575',
+                            700: '#5e1c94',
+                            600: '#7626b5',
+                            100: '#f3e8ff',
+                            50: '#faf7fc',
+                        },
+                        warda: {
+                            700: '#be125d',
+                            600: '#e11d74',
+                            500: '#ec4899',
+                            100: '#fce7f3',
+                            50: '#fdf4f9',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Tajawal', 'Cairo', sans-serif;
+            background-color: #faf7fc;
+            color: #1f0d30;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Print / PDF layout */
+        #print-area {
+            display: none;
+        }
+
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #111827 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            #auth-view,
+            #workspace-view,
+            #users-modal,
+            #toast-box {
+                display: none !important;
+            }
+            #print-area {
+                display: block !important;
+                width: 100% !important;
+                padding: 10px 14px !important;
+            }
+            table {
+                page-break-inside: auto;
+            }
+            tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-warda-600 selection:text-white">
+
+    <!-- Toast Notification Box (No alert/confirm used anywhere) -->
+    <div id="toast-box" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[120] hidden max-w-md w-[92%] bg-rayhan-950 text-white px-4 py-3 rounded-2xl shadow-2xl border border-warda-500/40 flex items-center justify-between gap-3 text-xs sm:text-sm font-bold">
+        <span id="toast-text">تم الحفظ</span>
+        <button type="button" onclick="hideToast()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-pink-100 text-xs cursor-pointer">إغلاق</button>
+    </div>
+
+    <!-- Reusable Compact Brand Badge Template (Rose + Basil Leaf SVG + Title & Subtitle) -->
+    <template id="compact-brand-template">
+        <div class="inline-flex items-center gap-2 bg-rayhan-950/90 text-white px-2.5 py-1.5 rounded-xl border border-warda-500/35 shadow-xs shrink-0">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="16" cy="16" r="14.5" fill="#4a1575" stroke="#ec4899" stroke-width="1.5"/>
+                <!-- Basil leaf on the left -->
+                <path d="M7.5 21.5C7.5 15.5 11.5 12 16 12.5C14.5 17.5 11.5 21.5 7.5 21.5Z" fill="#ffffff" fill-opacity="0.92"/>
+                <!-- Rose swirl in rose/pink -->
+                <path d="M19.5 8.5C16 8.5 13.5 11 13.5 14.5C13.5 18 16.5 20.8 19.5 22.8C22.5 20.8 25.5 18 25.5 14.5C25.5 11 23 8.5 19.5 8.5Z" fill="#fbcfe8"/>
+                <path d="M19.5 11C17.6 11 16.2 12.4 16.2 14.3C16.2 16.3 17.8 18 19.5 19.3C21.2 18 22.8 16.3 22.8 14.3C22.8 12.4 21.4 11 19.5 11Z" fill="#ec4899"/>
+                <path d="M16 12.5V25.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <div class="leading-tight text-right">
+                <div class="text-xs font-extrabold text-white tracking-tight">وردة الريحان</div>
+                <div class="text-[10px] font-semibold text-pink-200">لمواد التنظيف والبلاستيك والمنزلية</div>
+            </div>
+        </div>
+    </template>
+
+    <!-- ===================================================================== -->
+    <!-- AUTHENTICATION VIEW                                                   -->
+    <!-- ===================================================================== -->
+    <section id="auth-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-rayhan-950 via-rayhan-900 to-rayhan-800">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-rayhan-100 p-6 sm:p-7 space-y-5">
+            <div class="flex items-center justify-between gap-2 pb-4 border-b border-rayhan-100">
+                <div class="brand-slot"></div>
+                <span class="text-[11px] font-extrabold text-rayhan-800 bg-rayhan-50 border border-rayhan-200/80 px-2.5 py-1 rounded-full">دخول آمن</span>
+            </div>
+
+            <div>
+                <h1 class="text-xl font-extrabold text-rayhan-950">تسجيل الدخول</h1>
+                <p class="text-xs text-slate-600 mt-1">أدخل اسم المستخدم ورمز الدخول للوصول إلى الإغلاق اليومي والجرد الأسبوعي.</p>
+            </div>
+
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label for="login-username" class="block text-xs font-extrabold text-rayhan-900 mb-1.5">اسم المستخدم</label>
+                    <input
+                        id="login-username"
+                        type="text"
+                        required
+                        autocomplete="username"
+                        placeholder="admin أو ibrahim"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-rayhan-50/60 border border-rayhan-200 text-sm font-bold text-rayhan-950 focus:outline-none focus:ring-2 focus:ring-warda-600"
+                    >
+                </div>
+
+                <div>
+                    <label for="login-pin" class="block text-xs font-extrabold text-rayhan-900 mb-1.5">رمز الدخول (PIN)</label>
+                    <input
+                        id="login-pin"
+                        type="password"
+                        required
+                        inputmode="numeric"
+                        autocomplete="current-password"
+                        placeholder="••••"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-rayhan-50/60 border border-rayhan-200 text-sm font-extrabold tracking-widest text-rayhan-950 focus:outline-none focus:ring-2 focus:ring-warda-600"
+                    >
+                </div>
+
+                <div id="login-error" class="hidden text-xs font-bold text-warda-700 bg-warda-50 border border-warda-200 rounded-xl px-3.5 py-2.5"></div>
+
+                <button
+                    type="submit"
+                    class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-l from-rayhan-800 via-rayhan-700 to-warda-600 hover:opacity-95 text-white font-extrabold text-sm shadow-md transition cursor-pointer"
+                >
+                    دخول
+                </button>
+            </form>
+
+            <!-- Demo Quick Login -->
+            <div class="pt-4 border-t border-slate-100">
+                <div class="text-[11px] font-bold text-slate-500 mb-2">حسابات افتراضية سريعة:</div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button
+                        type="button"
+                        onclick="quickLogin('admin', '1234')"
+                        class="p-2.5 rounded-xl bg-rayhan-50 hover:bg-rayhan-100 border border-rayhan-200/80 text-right transition cursor-pointer"
+                    >
+                        <div class="text-xs font-extrabold text-rayhan-950">admin</div>
+                        <div class="text-[11px] font-semibold text-rayhan-700">مدير • الرمز: 1234</div>
+                    </button>
+                    <button
+                        type="button"
+                        onclick="quickLogin('ibrahim', '2026')"
+                        class="p-2.5 rounded-xl bg-warda-50 hover:bg-warda-100 border border-warda-200/80 text-right transition cursor-pointer"
+                    >
+                        <div class="text-xs font-extrabold text-rayhan-950">ibrahim</div>
+                        <div class="text-[11px] font-semibold text-warda-700">كاشير • الرمز: 2026</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN WORKSPACE                                                        -->
+    <!-- ===================================================================== -->
+    <div id="workspace-view" class="hidden min-h-screen flex flex-col">
+
+        <!-- Compact Header -->
+        <header class="sticky top-0 z-30 bg-gradient-to-l from-rayhan-950 via-rayhan-900 to-rayhan-800 text-white shadow-md border-b border-warda-500/30">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2.5">
+                    <!-- Compact Brand Emblem & Store Identity -->
+                    <div class="flex items-center gap-2.5">
+                        <div class="brand-slot"></div>
+                    </div>
+
+                    <!-- Navigation Tabs -->
+                    <nav class="flex items-center bg-rayhan-950/70 p-1 rounded-xl border border-white/10">
+                        <button
+                            id="btn-tab-daily"
+                            type="button"
+                            onclick="setActiveTab('daily')"
+                            class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-warda-600 text-white shadow transition cursor-pointer"
+                        >
+                            الإغلاق اليومي
+                        </button>
+                        <button
+                            id="btn-tab-weekly"
+                            type="button"
+                            onclick="setActiveTab('weekly')"
+                            class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-purple-100 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                        >
+                            الجرد الأسبوعي
+                        </button>
+                    </nav>
+
+                    <!-- User Controls -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button
+                            type="button"
+                            onclick="copyShareLink()"
+                            class="px-2.5 py-1.5 rounded-xl bg-warda-600/25 hover:bg-warda-600/40 border border-warda-400/40 text-xs font-extrabold text-pink-100 transition cursor-pointer"
+                            title="نسخ رابط الموقع أو مشاركته"
+                        >
+                            نسخ رابط / مشاركة
+                        </button>
+                        <button
+                            type="button"
+                            onclick="openUsersModal()"
+                            class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-white transition cursor-pointer"
+                        >
+                            المستخدمون والرموز
+                        </button>
+                        <div class="flex items-center gap-1.5 bg-rayhan-950/80 border border-white/15 px-2.5 py-1.5 rounded-xl text-xs">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            <span id="active-user-label" class="font-extrabold text-white">---</span>
+                        </div>
+                        <button
+                            type="button"
+                            onclick="logoutUser()"
+                            class="px-2.5 py-1.5 rounded-xl bg-warda-600 hover:bg-warda-700 text-white text-xs font-extrabold transition cursor-pointer"
+                        >
+                            خروج
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6 space-y-6">
+
+            <!-- =============================================================== -->
+            <!-- DAILY CLOSING SECTION                                           -->
+            <!-- =============================================================== -->
+            <section id="section-daily" class="space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                    <!-- Daily Closing Input Form -->
+                    <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-rayhan-100 p-5 sm:p-6">
+                        <div class="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+                            <div>
+                                <h2 class="text-lg font-extrabold text-rayhan-950">تسجيل وحساب الإغلاق اليومي</h2>
+                                <p class="text-xs text-slate-500 mt-0.5">احسب فروقات الكاش والبطاقة والصافي والنقدية المسلمة باليد</p>
+                            </div>
+                            <span id="edit-badge" class="hidden text-xs font-extrabold px-2.5 py-1 rounded-lg bg-warda-50 text-warda-700 border border-warda-200">
+                                تعديل سجل
+                            </span>
+                        </div>
+
+                        <form id="daily-closing-form" class="space-y-4">
+                            <input type="hidden" id="daily-edit-id" value="">
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="f-date" class="block text-xs font-extrabold text-rayhan-900 mb-1">التاريخ *</label>
+                                    <input
+                                        id="f-date"
+                                        type="date"
+                                        required
+                                        class="w-full px-3.5 py-2 rounded-xl bg-rayhan-50/60 border border-rayhan-200 text-sm font-bold text-rayhan-950 focus:outline-none focus:ring-2 focus:ring-rayhan-700"
+                                    >
+                                </div>
+                                <div>
+                                    <label for="f-cashier" class="block text-xs font-extrabold text-rayhan-900 mb-1">الكاشير / المستخدم *</label>
+                                    <input
+                                        id="f-cashier"
+                                        type="text"
+                                        required
+                                        placeholder="مثال: ibrahim أو إبراهيم سالم"
+                                        class="w-full px-3.5 py-2 rounded-xl bg-rayhan-50/60 border border-rayhan-200 text-sm font-bold text-rayhan-950 focus:outline-none focus:ring-2 focus:ring-rayhan-700"
+                                    >
+                                </div>
+                            </div>
+
+                            <!-- Cash Row -->
+                            <div class="p-4 rounded-2xl bg-rayhan-50/70 border border-rayhan-100 space-y-3">
+                                <div class="text-xs font-extrabold text-rayhan-900">النقدية / الكاش (د)</div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label for="f-cash-sys" class="block text-xs font-bold text-slate-700 mb-1">كاش المنظومة</label>
+                                        <input id="f-cash-sys" type="number" step="0.01" value="0" oninput="updateLiveCalculations()" class="w-full px-3.5 py-2 rounded-xl bg-white border border-rayhan-200 text-sm font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-rayhan-700">
+                                    </div>
+                                    <div>
+                                        <label for="f-cash-act" class="block text-xs font-bold text-slate-700 mb-1">كاش الفعلي</label>
+                                        <input id="f-cash-act" type="number" step="0.01" value="0" oninput="updateLiveCalculations()" class="w-full px-3.5 py-2 rounded-xl bg-white border border-rayhan-200 text-sm font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-rayhan-700">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card Row -->
+                            <div class="p-4 rounded-2xl bg-warda-50/60 border border-warda-100 space-y-3">
+                                <div class="text-xs font-extrabold text-warda-700">البطاقة المصرفية (د)</div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label for="f-card-sys" class="block text-xs font-bold text-slate-700 mb-1">بطاقة المنظومة</label>
+                                        <input id="f-card-sys" type="number" step="0.01" value="0" oninput="updateLiveCalculations()" class="w-full px-3.5 py-2 rounded-xl bg-white border border-warda-200 text-sm font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-warda-600">
+                                    </div>
+                                    <div>
+                                        <label for="f-card-act" class="block text-xs font-bold text-slate-700 mb-1">بطاقة الفعلية</label>
+                                        <input id="f-card-act" type="number" step="0.01" value="0" oninput="updateLiveCalculations()" class="w-full px-3.5 py-2 rounded-xl bg-white border border-warda-200 text-sm font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-warda-600">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Transfers / Expenses / Additions -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label for="f-transfers" class="block text-xs font-extrabold text-rayhan-900 mb-1">حوالات (د)</label>
+                                    <input id="f-transfers" type="number" step="0.01" value="0" oninput="updateLiveCalculations()" class="w-full px-3 py-2 rounded-xl bg-rayhan-50/60 border border-rayhan-200 text-sm font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-rayhan-700">
+                                </div>
+                                <div>
+                                    <label for="f-expenses" class="block text-xs font-extrabold text-rayhan-900 mb-1">مصروفات / ديون (د)</label>
+                                    <input id="f-expenses" type="number" step="0.01" value="0" oninput="updateLiveCalculations()" class="w-full px-3 py-2 rounded-xl bg-rayhan-50/60 border border-rayhan-200 text-sm font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-rayhan-700">
+                                </div>
+                                <div>
+                                    <label for="f-additions" class="block text-xs font-extrabold text-rayhan-900 mb-1">إضافات / زيادة (د)</label>
+                                    <input id="f-additions" type="number" step="0.01" value="0" oninput="updateLiveCalculations()" class="w-full px-3 py-2 rounded-xl bg-rayhan-50/60 border border-rayhan-200 text-sm font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-rayhan-700">
+                                </div>
+                            </div>
+
+                            <!-- Notes -->
+                            <div>
+                                <label for="f-notes" class="block text-xs font-extrabold text-rayhan-900 mb-1">ملاحظات وتفاصيل اليوم</label>
+                                <textarea
+                                    id="f-notes"
+                                    rows="2"
+                                    placeholder="اكتب ملاحظات المصروفات أو الحوالات أو الديون أو مبيعات الجملة..."
+                                    class="w-full px-3.5 py-2 rounded-xl bg-rayhan-50/60 border border-rayhan-200 text-sm font-medium text-rayhan-950 focus:outline-none focus:ring-2 focus:ring-rayhan-700"
+                                ></textarea>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-3 pt-1">
+                                <button
+                                    type="submit"
+                                    class="flex-1 min-w-[160px] py-2.5 px-5 rounded-xl bg-gradient-to-l from-rayhan-800 to-warda-600 hover:opacity-95 text-white font-extrabold text-sm shadow transition cursor-pointer"
+                                >
+                                    <span id="submit-daily-label">حفظ الإغلاق اليومي</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onclick="resetDailyForm()"
+                                    class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition cursor-pointer"
+                                >
+                                    إعادة ضبط
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Live Calculation Summary Card -->
+                    <div class="lg:col-span-5 bg-gradient-to-b from-rayhan-950 via-rayhan-900 to-rayhan-800 text-white rounded-2xl shadow-lg p-5 sm:p-6 space-y-4">
+                        <div class="flex items-center justify-between border-b border-white/15 pb-3">
+                            <h3 class="text-base font-extrabold">ملخص الحسابات التلقائية</h3>
+                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-warda-600/30 text-pink-100 border border-warda-400/30">فوري</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 tabular-nums">
+                            <div class="bg-white/10 rounded-xl p-3.5 border border-white/10">
+                                <div class="text-[11px] text-purple-200 font-bold">فرق الكاش</div>
+                                <div id="calc-cash-diff" class="text-lg font-extrabold mt-1">0 د</div>
+                            </div>
+                            <div class="bg-white/10 rounded-xl p-3.5 border border-white/10">
+                                <div class="text-[11px] text-purple-200 font-bold">فرق البطاقة</div>
+                                <div id="calc-card-diff" class="text-lg font-extrabold mt-1">0 د</div>
+                            </div>
+                        </div>
+
+                        <div class="bg-rayhan-950/55 rounded-2xl p-4 border border-white/10 space-y-2.5 text-xs sm:text-sm tabular-nums">
+                            <div class="flex items-center justify-between">
+                                <span class="text-purple-200 font-semibold">إجمالي المنظومة (كاش + بطاقة)</span>
+                                <span id="calc-sys-total" class="font-extrabold">0 د</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-purple-200 font-semibold">إجمالي الفعلي (كاش + بطاقة)</span>
+                                <span id="calc-act-total" class="font-extrabold">0 د</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-purple-200 font-semibold">الصافي الكلي (بعد الحوالات والمصروفات والإضافات)</span>
+                                <span id="calc-net-total" class="font-extrabold text-pink-200">0 د</span>
+                            </div>
+                            <div class="pt-2.5 border-t border-white/15 flex items-center justify-between">
+                                <span class="font-extrabold text-white">النقدية المسلمة باليد</span>
+                                <span id="calc-hand-cash" class="text-lg font-extrabold px-3 py-0.5 rounded-lg bg-warda-600/35 border border-warda-400/40">0 د</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daily Closings Table with Per-Row PDF Button -->
+                <div class="bg-white rounded-2xl shadow-sm border border-rayhan-100 p-5 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-rayhan-950">سجل الإغلاقات اليومية</h3>
+                            <p class="text-xs text-slate-500">كل يوم يحتوي على زر «تحميل PDF» لتصدير فاتورة إغلاق خاصة بذلك اليوم</p>
+                        </div>
+                        <span id="daily-count-badge" class="text-xs font-extrabold bg-rayhan-50 text-rayhan-900 border border-rayhan-200 px-3 py-1 rounded-full self-start sm:self-auto">
+                            0 يوم
+                        </span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right border-collapse min-w-[820px] tabular-nums">
+                            <thead>
+                                <tr class="bg-rayhan-50 text-rayhan-950 text-xs font-extrabold border-b border-rayhan-200">
+                                    <th class="py-3 px-3 rounded-tr-xl">التاريخ</th>
+                                    <th class="py-3 px-3">الكاشير</th>
+                                    <th class="py-3 px-3">كاش (منظومة / فعلي)</th>
+                                    <th class="py-3 px-3">فرق الكاش</th>
+                                    <th class="py-3 px-3">بطاقة (منظومة / فعلي)</th>
+                                    <th class="py-3 px-3">فرق البطاقة</th>
+                                    <th class="py-3 px-3">الصافي الكلي</th>
+                                    <th class="py-3 px-3">مسلم باليد</th>
+                                    <th class="py-3 px-3 rounded-tl-xl text-center">إجراءات اليوم</th>
+                                </tr>
+                            </thead>
+                            <tbody id="daily-records-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- WEEKLY INVENTORY & AUDIT SECTION                                -->
+            <!-- =============================================================== -->
+            <section id="section-weekly" class="hidden space-y-6">
+
+                <!-- Weekly Report Header & PDF Download -->
+                <div class="bg-white rounded-2xl shadow-sm border border-rayhan-100 p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <div class="inline-flex flex-wrap items-center gap-2 text-xs font-extrabold text-warda-700 bg-warda-50 border border-warda-200 px-3 py-1 rounded-full mb-2">
+                            <span id="weekly-period-badge">الفترة: 6 - 12 ديسمبر 2026</span>
+                            <span>•</span>
+                            <span id="weekly-days-badge">6 أيام مرصودة</span>
+                        </div>
+                        <h2 class="text-xl font-extrabold text-rayhan-950">تقرير الجرد المالي الأسبوعي المجمع — وردة الريحان لمواد التنظيف</h2>
+                        <p id="weekly-notice-text" class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed"></p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button
+                            type="button"
+                            onclick="addWeeklyDayRow()"
+                            class="py-2.5 px-4 rounded-xl bg-rayhan-50 hover:bg-rayhan-100 text-rayhan-900 border border-rayhan-200 font-extrabold text-xs transition cursor-pointer"
+                        >
+                            + إضافة يوم للجرد
+                        </button>
+                        <button
+                            type="button"
+                            onclick="exportWeeklyPDF()"
+                            class="py-2.5 px-5 rounded-xl bg-gradient-to-l from-rayhan-800 to-warda-600 hover:opacity-95 text-white font-extrabold text-xs sm:text-sm shadow transition cursor-pointer"
+                        >
+                            تحميل الجرد الأسبوعي PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 1. Overall Summary Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-rayhan-100 shadow-sm space-y-2">
+                        <div class="text-xs font-extrabold text-rayhan-900">إجمالي الكاش (6 أيام)</div>
+                        <div class="flex justify-between text-xs text-slate-600">
+                            <span>المنظومة: <strong id="w-sum-cash-sys" class="text-rayhan-950">14,387 د</strong></span>
+                            <span>الفعلي: <strong id="w-sum-cash-act" class="text-rayhan-950">14,380 د</strong></span>
+                        </div>
+                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-500">الفرق</span>
+                            <span id="w-sum-cash-diff" class="text-sm font-extrabold px-2.5 py-0.5 rounded-lg bg-warda-50 text-warda-700">-7 د</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-rayhan-100 shadow-sm space-y-2">
+                        <div class="text-xs font-extrabold text-warda-700">إجمالي البطاقة (6 أيام)</div>
+                        <div class="flex justify-between text-xs text-slate-600">
+                            <span>المنظومة: <strong id="w-sum-card-sys" class="text-rayhan-950">6,837 د</strong></span>
+                            <span>الفعلي: <strong id="w-sum-card-act" class="text-rayhan-950">7,007 د</strong></span>
+                        </div>
+                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-500">الفرق</span>
+                            <span id="w-sum-card-diff" class="text-sm font-extrabold px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700">+170 د</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-rayhan-950 to-rayhan-800 text-white rounded-2xl p-4 sm:p-5 shadow-md space-y-2">
+                        <div class="text-xs font-extrabold text-pink-200">الإجمالي العام (كاش + بطاقة)</div>
+                        <div class="flex justify-between text-xs text-purple-100">
+                            <span>المنظومة: <strong id="w-sum-all-sys">21,224 د</strong></span>
+                            <span>الفعلي: <strong id="w-sum-all-act">21,387 د</strong></span>
+                        </div>
+                        <div class="pt-2 border-t border-white/15 flex items-center justify-between">
+                            <span class="text-xs font-bold text-purple-200">الفرق العام</span>
+                            <span id="w-sum-all-diff" class="text-sm font-extrabold px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-200">+163 د</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-rayhan-100 shadow-sm space-y-2">
+                        <div class="text-xs font-extrabold text-rayhan-900">الجملة والملاحظات / الالتزامات</div>
+                        <div class="text-xs text-slate-700 font-bold">
+                            الجملة: <span id="w-sum-wholesale" class="text-rayhan-900">975 د</span> (<span id="w-sum-shisha">174</span> شيشة خلال 4 أيام)
+                        </div>
+                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-500">مجموع الملاحظات</span>
+                            <span id="w-sum-notes" class="text-sm font-extrabold px-2.5 py-0.5 rounded-lg bg-rayhan-50 text-rayhan-900">716.5 د</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Detailed 6-Day Breakdown Table (Editable + Totals Row) -->
+                <div class="bg-white rounded-2xl shadow-sm border border-rayhan-100 p-5 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                        <h3 class="text-base font-extrabold text-rayhan-950">ثانياً: الجدول اليومي المفصل لحركة الكاش والبطاقة والجملة (6 أيام)</h3>
+                        <span class="text-[11px] font-bold text-slate-500">يمكن تعديل أي خلية مباشرة</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right border-collapse min-w-[860px] tabular-nums">
+                            <thead>
+                                <tr class="bg-rayhan-50 text-rayhan-950 text-xs font-extrabold border-b border-rayhan-200">
+                                    <th class="py-2.5 px-2.5">التاريخ</th>
+                                    <th class="py-2.5 px-2.5">كاش المنظومة</th>
+                                    <th class="py-2.5 px-2.5">كاش الفعلي</th>
+                                    <th class="py-2.5 px-2.5">فرق الكاش</th>
+                                    <th class="py-2.5 px-2.5">بطاقة المنظومة</th>
+                                    <th class="py-2.5 px-2.5">بطاقة الفعلية</th>
+                                    <th class="py-2.5 px-2.5">فرق البطاقة</th>
+                                    <th class="py-2.5 px-2.5">الجملة</th>
+                                    <th class="py-2.5 px-2.5">مجموع الملاحظات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="weekly-breakdown-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                            <tfoot id="weekly-breakdown-tfoot" class="bg-rayhan-50/90 font-extrabold text-rayhan-950 border-t-2 border-rayhan-200 text-xs sm:text-sm"></tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 3. Wholesale by Item & 4. Daily Notes / Obligations -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-rayhan-100 p-5 sm:p-6">
+                        <h3 class="text-base font-extrabold text-rayhan-950 mb-3">ثالثاً: جرد مبيعات الجملة حسب الصنف</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right border-collapse text-xs sm:text-sm tabular-nums">
+                                <thead>
+                                    <tr class="bg-warda-50 text-rayhan-950 font-extrabold border-b border-warda-200">
+                                        <th class="py-2.5 px-2.5">الصنف</th>
+                                        <th class="py-2.5 px-2.5">الكمية</th>
+                                        <th class="py-2.5 px-2.5">التفصيل</th>
+                                        <th class="py-2.5 px-2.5">القيمة</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="weekly-items-tbody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-rayhan-100 p-5 sm:p-6">
+                        <h3 class="text-base font-extrabold text-rayhan-950 mb-3">رابعاً: سجل الملاحظات والالتزامات اليومية</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right border-collapse text-xs sm:text-sm tabular-nums">
+                                <thead>
+                                    <tr class="bg-rayhan-50 text-rayhan-950 font-extrabold border-b border-rayhan-200">
+                                        <th class="py-2.5 px-2.5">التاريخ</th>
+                                        <th class="py-2.5 px-2.5">تفاصيل الملاحظات والالتزامات</th>
+                                        <th class="py-2.5 px-2.5">المجموع</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="weekly-notes-tbody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Audit Observations -->
+                <div class="bg-white rounded-2xl shadow-sm border border-rayhan-100 p-5 sm:p-6">
+                    <h3 class="text-base font-extrabold text-rayhan-950 mb-3">خامساً: ملاحظات تدقيقية للمراجعة</h3>
+                    <div id="weekly-audit-container" class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- USER & PIN MANAGEMENT MODAL                                           -->
+    <!-- ===================================================================== -->
+    <div id="users-modal" class="fixed inset-0 z-50 hidden bg-rayhan-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-rayhan-100 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-base sm:text-lg font-extrabold text-rayhan-950">إدارة المستخدمين ورموز الدخول</h3>
+                <button type="button" onclick="closeUsersModal()" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">
+                    إغلاق
+                </button>
+            </div>
+
+            <form id="create-user-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-rayhan-50/70 p-3 rounded-xl border border-rayhan-100">
+                <div class="sm:col-span-4">
+                    <input id="u-new-name" type="text" required placeholder="اسم المستخدم" class="w-full px-3 py-2 rounded-xl bg-white border border-rayhan-200 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-rayhan-700">
+                </div>
+                <div class="sm:col-span-3">
+                    <input id="u-new-role" type="text" placeholder="الدور (كاشير)" class="w-full px-3 py-2 rounded-xl bg-white border border-rayhan-200 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-rayhan-700">
+                </div>
+                <div class="sm:col-span-3">
+                    <input id="u-new-pin" type="text" required inputmode="numeric" placeholder="رمز PIN" class="w-full px-3 py-2 rounded-xl bg-white border border-rayhan-200 text-xs font-extrabold focus:outline-none focus:ring-2 focus:ring-rayhan-700">
+                </div>
+                <div class="sm:col-span-2">
+                    <button type="submit" class="w-full py-2 px-2 rounded-xl bg-warda-600 hover:bg-warda-700 text-white text-xs font-extrabold transition cursor-pointer">
+                        إضافة
+                    </button>
+                </div>
+            </form>
+
+            <div id="users-modal-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PRINTABLE / PDF REPORT CONTAINER                                      -->
+    <!-- ===================================================================== -->
+    <div id="print-area"></div>
+
+    <script>
+        // =====================================================================
+        // STORAGE KEYS & SEED DATA
+        // =====================================================================
+        const KEYS = {
+            USERS: 'warda_alrayhan_users_v2',
+            SESSION: 'warda_alrayhan_session_v2',
+            DAILY: 'warda_alrayhan_daily_v2',
+            WEEKLY: 'warda_alrayhan_weekly_v2'
+        };
+
+        const SEED_USERS = [
+            { id: 'usr-admin', username: 'admin', pin: '1234', role: 'مدير' },
+            { id: 'usr-ibrahim', username: 'ibrahim', pin: '2026', role: 'كاشير' }
+        ];
+
+        const SEED_DAILY = [
+            {
+                id: 'day-2026-12-12',
+                date: '2026-12-12',
+                cashier: 'ibrahim',
+                cashSystem: 3366,
+                cashActual: 3365,
+                cardSystem: 2056,
+                cardActual: 2079,
+                transfers: 0,
+                expenses: 20,
+                additions: 160,
+                notes: 'محمود شرع الله = 20 د • الجملة: 240 د • الموظف المسؤول عن الإقفال: إبراهيم سالم'
+            },
+            {
+                id: 'day-2026-12-10',
+                date: '2026-12-10',
+                cashier: 'ibrahim',
+                cashSystem: 1798,
+                cashActual: 1770,
+                cardSystem: 1285,
+                cardActual: 1313,
+                transfers: 0,
+                expenses: 308.5,
+                additions: 110,
+                notes: 'محمود 40 د • زبون المحل دين 91 د • حسن امريغه 94 د • أم إبراهيم سالم 83.5 د'
+            },
+            {
+                id: 'day-2026-12-09',
+                date: '2026-12-09',
+                cashier: 'ibrahim',
+                cashSystem: 2366,
+                cashActual: 2365,
+                cardSystem: 913,
+                cardActual: 912,
+                transfers: 0,
+                expenses: 200,
+                additions: 0,
+                notes: 'محمود 75 د • عثمان غسيل 40 د • 85 دينار بطاقة لم تُخصم لأن بطاقته ما خصمت'
+            }
+        ];
+
+        const SEED_WEEKLY = {
+            period: '6 - 12 ديسمبر 2026',
+            observedDays: 6,
+            notice: 'تنويه: يغطي هذا الجرد تقارير الإقفال اليومي للأيام 6، 7، 8، 9، 10، و12 ديسمبر (2026)، بينما تقرير يوم 11 / 12 / 2026 غير مدرج ضمن البيانات المستلمة.',
+            wholesaleSummaryText: '975 د بإجمالي 174 شيشة موزعة على 4 أيام',
+            wholesaleTotal: 975,
+            wholesaleShishaCount: 174,
+            notesTotal: 716.5,
+            days: [
+                { id: 'w-1', date: '2026/12/06', cashSys: 2380, cashAct: 2410, cardSys: 899, cardAct: 1002, wholesale: 0, notesSum: 123 },
+                { id: 'w-2', date: '2026/12/07', cashSys: 2392, cashAct: 2385, cardSys: 910, cardAct: 918, wholesale: 165, notesSum: 60 },
+                { id: 'w-3', date: '2026/12/08', cashSys: 2085, cashAct: 2085, cardSys: 774, cardAct: 783, wholesale: 0, notesSum: 5 },
+                { id: 'w-4', date: '2026/12/09', cashSys: 2366, cashAct: 2365, cardSys: 913, cardAct: 912, wholesale: 430, notesSum: 200 },
+                { id: 'w-5', date: '2026/12/10', cashSys: 1798, cashAct: 1770, cardSys: 1285, cardAct: 1313, wholesale: 140, notesSum: 308.5 },
+                { id: 'w-6', date: '2026/12/12', cashSys: 3366, cashAct: 3365, cardSys: 2056, cardAct: 2079, wholesale: 240, notesSum: 20 }
+            ],
+            items: [
+                { name: 'شيشة سائل', qty: '111 شيشة', dates: '(21) 12/12 + (40) 12/10 + (20) 12/09 + (30) 12/07', value: '777 د' },
+                { name: 'شيشة وركينة عادية', qty: '63 شيشة', dates: '(3) 12/12 + (50) 12/10 + (10) 12/07', value: '198 د' },
+                { name: 'إجمالي مبيعات الجملة', qty: '174 شيشة', dates: 'لا يوجد جملة يومي 12/06 و 12/08', value: '975 د' }
+            ],
+            notesLog: [
+                { date: '2026/12/06', text: 'صوني 20 د • محمد زهو خلص بطاقة 103 د • صرف دينارات مفيش • استيك فلوس مفيش', sum: '123 د' },
+                { date: '2026/12/07', text: 'المرأة أخذت 60 دينار كاش • صرف دينارات مفيش', sum: '60 د' },
+                { date: '2026/12/08', text: 'تصليح الخزان 5 د • مسجل في الزيادة: 85 د - 20 رصيد لمحمود = 45 د', sum: '5 د' },
+                { date: '2026/12/09', text: 'محمود 75 د • عثمان غسيل 40 د • 85 دينار بطاقة لم تُخصم لأن بطاقته ما خصمت', sum: '200 د' },
+                { date: '2026/12/10', text: 'محمود 40 د • زبون المحل دين 91 د • حسن امريغه 94 د • أم إبراهيم سالم 83.5 د', sum: '308.5 د' },
+                { date: '2026/12/12', text: 'محمود شرع الله = 20 د • الموظف المسؤول عن الإقفال: إبراهيم سالم', sum: '20 د' }
+            ],
+            audit: [
+                'حقل «الزيادة» في التقارير اليومية: الأرقام المسجلة كزيادة يومية (30 د في 12/6، 45 د في 12/7، 45 د في 12/8، 110 د في 12/10، 160 د في 12/12) تختلف في بعض الأيام عن الفرق المباشر بين الكاش الفعلي وكاش المنظومة، لذا يُنصح بتوحيد طريقة احتسابها وتوضيح مصدرها (عهدة، تحصيل سابق، أو فائض درج).',
+                'تصنيف البنود المعلقة: يُفضل فصل الديون الشخصية (محمود، زبون المحل، حسن امريغه، أم إبراهيم سالم، صوني، عثمان) عن المصروفات التشغيلية (تصليح الخزان 5 د) وعن العمليات غير المخصومة (85 د بطاقة في 12/9) لتسهيل المتابعة والتحصيل.'
+            ]
+        };
+
+        // =====================================================================
+        // STATE
+        // =====================================================================
+        let users = [];
+        let activeUser = null;
+        let dailyList = [];
+        let weeklyReport = null;
+        let toastTimeout = null;
+
+        // =====================================================================
+        // UTILITIES
+        // =====================================================================
+        function copyShareLink() {
+            const shareUrl = window.location.href || 'warda-alrayhan';
+            let copied = false;
+
+            try {
+                const tempInput = document.createElement('input');
+                tempInput.value = shareUrl;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                tempInput.setSelectionRange(0, tempInput.value.length);
+                copied = document.execCommand('copy');
+                document.body.removeChild(tempInput);
+            } catch (e) {
+                copied = false;
+            }
+
+            if (navigator.share) {
+                navigator.share({
+                    title: 'وردة الريحان',
+                    text: 'نظام الإغلاق اليومي والجرد الأسبوعي - وردة الريحان لمواد التنظيف والبلاستيك والمنزلية',
+                    url: shareUrl
+                }).catch(() => {});
+            }
+
+            if (copied) {
+                showToast('تم نسخ رابط الموقع بنجاح ويمكن إرساله لأي شخص');
+            } else {
+                showToast(`الرابط: ${shareUrl}`);
+            }
+        }
+
+        function cloneData(obj) {
+            return JSON.parse(JSON.stringify(obj));
+        }
+
+        function loadKey(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) return cloneData(fallback);
+                return JSON.parse(raw);
+            } catch (e) {
+                return cloneData(fallback);
+            }
+        }
+
+        function saveKey(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (e) {
+                showToast('تعذر حفظ البيانات محلياً');
+            }
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            const label = document.getElementById('toast-text');
+            if (!box || !label) return;
+            label.textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(hideToast, 3000);
+        }
+
+        function hideToast() {
+            const box = document.getElementById('toast-box');
+            if (box) box.classList.add('hidden');
+        }
+
+        function esc(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function fmtNum(val) {
+            const n = Number(val) || 0;
+            return n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        }
+
+        function fmtDiff(val) {
+            const n = Number(val) || 0;
+            if (n > 0) return `+${fmtNum(n)} د`;
+            if (n < 0) return `${fmtNum(n)} د`;
+            return '0 د';
+        }
+
+        function renderCompactLogos() {
+            const tpl = document.getElementById('compact-brand-template');
+            if (!tpl) return;
+            document.querySelectorAll('.brand-slot').forEach(slot => {
+                slot.innerHTML = '';
+                slot.appendChild(tpl.content.cloneNode(true));
+            });
+        }
+
+        // =====================================================================
+        // AUTHENTICATION & USER MANAGEMENT
+        // =====================================================================
+        function initAuthSystem() {
+            users = loadKey(KEYS.USERS, SEED_USERS);
+            if (!Array.isArray(users) || users.length === 0) {
+                users = cloneData(SEED_USERS);
+                saveKey(KEYS.USERS, users);
+            }
+
+            let sessionUser = null;
+            try {
+                sessionUser = sessionStorage.getItem(KEYS.SESSION);
+            } catch (e) {
+                sessionUser = null;
+            }
+
+            const found = users.find(u => u.username === sessionUser);
+            if (found) {
+                grantWorkspace(found);
+            } else {
+                showLoginScreen();
+            }
+        }
+
+        function showLoginScreen() {
+            document.getElementById('auth-view').classList.remove('hidden');
+            document.getElementById('workspace-view').classList.add('hidden');
+            renderCompactLogos();
+        }
+
+        function quickLogin(username, pin) {
+            document.getElementById('login-username').value = username;
+            document.getElementById('login-pin').value = pin;
+            document.getElementById('login-error').classList.add('hidden');
+        }
+
+        function grantWorkspace(user) {
+            activeUser = user;
+            try {
+                sessionStorage.setItem(KEYS.SESSION, user.username);
+            } catch (e) {}
+
+            document.getElementById('auth-view').classList.add('hidden');
+            document.getElementById('workspace-view').classList.remove('hidden');
+            document.getElementById('active-user-label').textContent = `${user.username} (${user.role || 'مستخدم'})`;
+
+            const cashierField = document.getElementById('f-cashier');
+            if (cashierField && !document.getElementById('daily-edit-id').value && !cashierField.value.trim()) {
+                cashierField.value = user.username;
+            }
+            renderCompactLogos();
+        }
+
+        function logoutUser() {
+            activeUser = null;
+            try {
+                sessionStorage.removeItem(KEYS.SESSION);
+            } catch (e) {}
+            document.getElementById('login-form').reset();
+            showLoginScreen();
+            showToast('تم تسجيل الخروج');
+        }
+
+        document.getElementById('login-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const uname = document.getElementById('login-username').value.trim();
+            const pin = document.getElementById('login-pin').value.trim();
+            const errEl = document.getElementById('login-error');
+
+            const user = users.find(
+                u => u.username.toLowerCase() === uname.toLowerCase() && String(u.pin) === String(pin)
+            );
+
+            if (user) {
+                errEl.classList.add('hidden');
+                grantWorkspace(user);
+                showToast(`مرحباً ${user.username}`);
+            } else {
+                errEl.textContent = 'اسم المستخدم أو رمز الدخول غير صحيح.';
+                errEl.classList.remove('hidden');
+            }
+        });
+
+        function openUsersModal() {
+            renderUsersModalList();
+            document.getElementById('users-modal').classList.remove('hidden');
+        }
+
+        function closeUsersModal() {
+            document.getElementById('users-modal').classList.add('hidden');
+        }
+
+        document.getElementById('create-user-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const username = document.getElementById('u-new-name').value.trim();
+            const role = document.getElementById('u-new-role').value.trim() || 'مستخدم';
+            const pin = document.getElementById('u-new-pin').value.trim();
+
+            if (!username || !pin) return;
+            if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+                showToast('اسم المستخدم موجود مسبقاً');
+                return;
+            }
+
+            users.push({
+                id: 'usr-' + Date.now(),
+                username,
+                role,
+                pin
+            });
+            saveKey(KEYS.USERS, users);
+            document.getElementById('create-user-form').reset();
+            renderUsersModalList();
+            showToast('تم إضافة المستخدم ورمز الدخول');
+        });
+
+        function changeUserPin(userId) {
+            const pinInput = document.getElementById(`pin-edit-${userId}`);
+            if (!pinInput) return;
+            const nextPin = pinInput.value.trim();
+            if (!nextPin) {
+                showToast('أدخل رمز دخول صالح');
+                return;
+            }
+            const target = users.find(u => u.id === userId);
+            if (!target) return;
+            target.pin = nextPin;
+            saveKey(KEYS.USERS, users);
+            showToast(`تم تحديث رمز الدخول للمستخدم ${target.username}`);
+        }
+
+        function switchToUser(userId) {
+            const target = users.find(u => u.id === userId);
+            if (!target) return;
+            grantWorkspace(target);
+            closeUsersModal();
+            showToast(`تم التبديل إلى الحساب: ${target.username}`);
+        }
+
+        function removeUserAccount(userId) {
+            if (users.length <= 1) {
+                showToast('يجب الإبقاء على مستخدم واحد على الأقل');
+                return;
+            }
+            if (activeUser && activeUser.id === userId) {
+                showToast('لا يمكن حذف الحساب النشط حالياً');
+                return;
+            }
+            users = users.filter(u => u.id !== userId);
+            saveKey(KEYS.USERS, users);
+            renderUsersModalList();
+            showToast('تم حذف المستخدم');
+        }
+
+        function renderUsersModalList() {
+            const list = document.getElementById('users-modal-list');
+            list.innerHTML = users.map(u => `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                    <div class="font-extrabold text-rayhan-950">
+                        ${esc(u.username)}
+                        <span class="text-slate-500 font-semibold">(${esc(u.role || 'مستخدم')})</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <input
+                            id="pin-edit-${esc(u.id)}"
+                            type="text"
+                            value="${esc(u.pin)}"
+                            inputmode="numeric"
+                            class="w-20 px-2 py-1 rounded-lg bg-white border border-rayhan-200 font-extrabold text-rayhan-900"
+                        >
+                        <button
+                            type="button"
+                            onclick="changeUserPin('${esc(u.id)}')"
+                            class="px-2.5 py-1 rounded-lg bg-rayhan-700 hover:bg-rayhan-800 text-white font-bold cursor-pointer"
+                        >
+                            حفظ الرمز
+                        </button>
+                        <button
+                            type="button"
+                            onclick="switchToUser('${esc(u.id)}')"
+                            class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold cursor-pointer"
+                        >
+                            دخول
+                        </button>
+                        <button
+                            type="button"
+                            onclick="removeUserAccount('${esc(u.id)}')"
+                            class="px-2 py-1 rounded-lg bg-warda-50 hover:bg-warda-100 text-warda-700 font-bold cursor-pointer"
+                        >
+                            حذف
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // =====================================================================
+        // TAB SWITCHING
+        // =====================================================================
+        function setActiveTab(tab) {
+            const secDaily = document.getElementById('section-daily');
+            const secWeekly = document.getElementById('section-weekly');
+            const btnDaily = document.getElementById('btn-tab-daily');
+            const btnWeekly = document.getElementById('btn-tab-weekly');
+
+            if (tab === 'weekly') {
+                secDaily.classList.add('hidden');
+                secWeekly.classList.remove('hidden');
+                btnWeekly.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-warda-600 text-white shadow transition cursor-pointer';
+                btnDaily.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-purple-100 hover:text-white hover:bg-white/10 transition cursor-pointer';
+            } else {
+                secWeekly.classList.add('hidden');
+                secDaily.classList.remove('hidden');
+                btnDaily.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-warda-600 text-white shadow transition cursor-pointer';
+                btnWeekly.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-purple-100 hover:text-white hover:bg-white/10 transition cursor-pointer';
+            }
+        }
+
+        // =====================================================================
+        // DAILY CLOSING CALCULATIONS & CRUD
+        // =====================================================================
+        function initDailySection() {
+            dailyList = loadKey(KEYS.DAILY, SEED_DAILY);
+            if (!Array.isArray(dailyList)) dailyList = cloneData(SEED_DAILY);
+            document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+            updateLiveCalculations();
+            renderDailyTable();
+        }
+
+        function computeDailyMetrics(raw) {
+            const cashSys = Number(raw.cashSystem) || 0;
+            const cashAct = Number(raw.cashActual) || 0;
+            const cardSys = Number(raw.cardSystem) || 0;
+            const cardAct = Number(raw.cardActual) || 0;
+            const transfers = Number(raw.transfers) || 0;
+            const expenses = Number(raw.expenses) || 0;
+            const additions = Number(raw.additions) || 0;
+
+            const cashDiff = cashAct - cashSys;
+            const cardDiff = cardAct - cardSys;
+            const sysTotal = cashSys + cardSys;
+            const actTotal = cashAct + cardAct;
+            const netTotal = actTotal + transfers + additions - expenses;
+            const handCash = cashAct + additions - expenses;
+
+            return {
+                cashSys,
+                cashAct,
+                cardSys,
+                cardAct,
+                transfers,
+                expenses,
+                additions,
+                cashDiff,
+                cardDiff,
+                sysTotal,
+                actTotal,
+                netTotal,
+                handCash
+            };
+        }
+
+        function readDailyForm() {
+            return {
+                id: document.getElementById('daily-edit-id').value.trim(),
+                date: document.getElementById('f-date').value,
+                cashier: document.getElementById('f-cashier').value.trim() || (activeUser ? activeUser.username : 'غير محدد'),
+                cashSystem: document.getElementById('f-cash-sys').value,
+                cashActual: document.getElementById('f-cash-act').value,
+                cardSystem: document.getElementById('f-card-sys').value,
+                cardActual: document.getElementById('f-card-act').value,
+                transfers: document.getElementById('f-transfers').value,
+                expenses: document.getElementById('f-expenses').value,
+                additions: document.getElementById('f-additions').value,
+                notes: document.getElementById('f-notes').value.trim()
+            };
+        }
+
+        function updateLiveCalculations() {
+            const form = readDailyForm();
+            const m = computeDailyMetrics(form);
+
+            document.getElementById('calc-cash-diff').textContent = fmtDiff(m.cashDiff);
+            document.getElementById('calc-card-diff').textContent = fmtDiff(m.cardDiff);
+            document.getElementById('calc-sys-total').textContent = `${fmtNum(m.sysTotal)} د`;
+            document.getElementById('calc-act-total').textContent = `${fmtNum(m.actTotal)} د`;
+            document.getElementById('calc-net-total').textContent = `${fmtNum(m.netTotal)} د`;
+            document.getElementById('calc-hand-cash').textContent = `${fmtNum(m.handCash)} د`;
+        }
+
+        document.getElementById('daily-closing-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const form = readDailyForm();
+            if (!form.date) {
+                showToast('يرجى تحديد التاريخ');
+                return;
+            }
+
+            const entry = {
+                id: form.id || ('day-' + Date.now()),
+                date: form.date,
+                cashier: form.cashier,
+                cashSystem: Number(form.cashSystem) || 0,
+                cashActual: Number(form.cashActual) || 0,
+                cardSystem: Number(form.cardSystem) || 0,
+                cardActual: Number(form.cardActual) || 0,
+                transfers: Number(form.transfers) || 0,
+                expenses: Number(form.expenses) || 0,
+                additions: Number(form.additions) || 0,
+                notes: form.notes
+            };
+
+            const idx = dailyList.findIndex(item => item.id === entry.id);
+            if (idx > -1) {
+                dailyList[idx] = entry;
+                showToast('تم تحديث سجل الإغلاق اليومي');
+            } else {
+                dailyList.unshift(entry);
+                showToast('تم حفظ الإغلاق اليومي');
+            }
+
+            dailyList.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            saveKey(KEYS.DAILY, dailyList);
+            renderDailyTable();
+            resetDailyForm();
+        });
+
+        function resetDailyForm() {
+            document.getElementById('daily-edit-id').value = '';
+            document.getElementById('f-cash-sys').value = '0';
+            document.getElementById('f-cash-act').value = '0';
+            document.getElementById('f-card-sys').value = '0';
+            document.getElementById('f-card-act').value = '0';
+            document.getElementById('f-transfers').value = '0';
+            document.getElementById('f-expenses').value = '0';
+            document.getElementById('f-additions').value = '0';
+            document.getElementById('f-notes').value = '';
+            document.getElementById('edit-badge').classList.add('hidden');
+            document.getElementById('submit-daily-label').textContent = 'حفظ الإغلاق اليومي';
+            if (activeUser) {
+                document.getElementById('f-cashier').value = activeUser.username;
+            }
+            updateLiveCalculations();
+        }
+
+        function editDailyEntry(id) {
+            const item = dailyList.find(d => d.id === id);
+            if (!item) return;
+
+            document.getElementById('daily-edit-id').value = item.id;
+            document.getElementById('f-date').value = item.date || '';
+            document.getElementById('f-cashier').value = item.cashier || '';
+            document.getElementById('f-cash-sys').value = item.cashSystem ?? 0;
+            document.getElementById('f-cash-act').value = item.cashActual ?? 0;
+            document.getElementById('f-card-sys').value = item.cardSystem ?? 0;
+            document.getElementById('f-card-act').value = item.cardActual ?? 0;
+            document.getElementById('f-transfers').value = item.transfers ?? 0;
+            document.getElementById('f-expenses').value = item.expenses ?? 0;
+            document.getElementById('f-additions').value = item.additions ?? 0;
+            document.getElementById('f-notes').value = item.notes || '';
+
+            document.getElementById('edit-badge').classList.remove('hidden');
+            document.getElementById('submit-daily-label').textContent = 'تحديث السجل';
+            updateLiveCalculations();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function deleteDailyEntry(id) {
+            dailyList = dailyList.filter(d => d.id !== id);
+            saveKey(KEYS.DAILY, dailyList);
+            renderDailyTable();
+            showToast('تم حذف السجل اليومي');
+        }
+
+        function renderDailyTable() {
+            const tbody = document.getElementById('daily-records-tbody');
+            document.getElementById('daily-count-badge').textContent = `${dailyList.length} يوم`;
+
+            if (!dailyList.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="py-8 text-center text-slate-500 font-bold">
+                            لا توجد سجلات إغلاق يومي بعد. أضف يوماً جديداً من النموذج أعلاه.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = dailyList.map(item => {
+                const m = computeDailyMetrics(item);
+                return `
+                    <tr class="hover:bg-rayhan-50/40 transition">
+                        <td class="py-3 px-3 font-extrabold text-rayhan-950 whitespace-nowrap">${esc(item.date)}</td>
+                        <td class="py-3 px-3 font-bold text-slate-700 whitespace-nowrap">${esc(item.cashier)}</td>
+                        <td class="py-3 px-3 whitespace-nowrap">${fmtNum(m.cashSys)} / <strong>${fmtNum(m.cashAct)}</strong></td>
+                        <td class="py-3 px-3 font-extrabold whitespace-nowrap ${m.cashDiff < 0 ? 'text-warda-700' : m.cashDiff > 0 ? 'text-emerald-700' : 'text-slate-600'}">${fmtDiff(m.cashDiff)}</td>
+                        <td class="py-3 px-3 whitespace-nowrap">${fmtNum(m.cardSys)} / <strong>${fmtNum(m.cardAct)}</strong></td>
+                        <td class="py-3 px-3 font-extrabold whitespace-nowrap ${m.cardDiff < 0 ? 'text-warda-700' : m.cardDiff > 0 ? 'text-emerald-700' : 'text-slate-600'}">${fmtDiff(m.cardDiff)}</td>
+                        <td class="py-3 px-3 font-extrabold text-rayhan-900 whitespace-nowrap">${fmtNum(m.netTotal)} د</td>
+                        <td class="py-3 px-3 font-extrabold text-warda-700 whitespace-nowrap">${fmtNum(m.handCash)} د</td>
+                        <td class="py-3 px-3 whitespace-nowrap text-center">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button
+                                    type="button"
+                                    onclick="exportDayPDF('${esc(item.id)}')"
+                                    class="px-2.5 py-1.5 rounded-lg bg-warda-600 hover:bg-warda-700 text-white text-xs font-extrabold shadow-xs transition cursor-pointer"
+                                >
+                                    تحميل PDF
+                                </button>
+                                <button
+                                    type="button"
+                                    onclick="editDailyEntry('${esc(item.id)}')"
+                                    class="px-2.5 py-1.5 rounded-lg bg-rayhan-100 hover:bg-rayhan-200 text-rayhan-900 text-xs font-bold transition cursor-pointer"
+                                >
+                                    تعديل
+                                </button>
+                                <button
+                                    type="button"
+                                    onclick="deleteDailyEntry('${esc(item.id)}')"
+                                    class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-warda-50 text-slate-600 hover:text-warda-700 text-xs font-bold transition cursor-pointer"
+                                >
+                                    حذف
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // =====================================================================
+        // WEEKLY INVENTORY & AUDIT SECTION
+        // =====================================================================
+        function initWeeklySection() {
+            weeklyReport = loadKey(KEYS.WEEKLY, SEED_WEEKLY);
+            if (!weeklyReport || !Array.isArray(weeklyReport.days)) {
+                weeklyReport = cloneData(SEED_WEEKLY);
+            }
+            renderWeeklyAll();
+        }
+
+        function updateWeeklyDayCell(rowId, field, rawVal) {
+            const row = weeklyReport.days.find(d => d.id === rowId);
+            if (!row) return;
+            if (field === 'date') {
+                row.date = rawVal;
+            } else {
+                row[field] = Number(rawVal) || 0;
+            }
+            saveKey(KEYS.WEEKLY, weeklyReport);
+            renderWeeklyAll();
+        }
+
+        function addWeeklyDayRow() {
+            weeklyReport.days.push({
+                id: 'w-' + Date.now(),
+                date: '2026/12/13',
+                cashSys: 0,
+                cashAct: 0,
+                cardSys: 0,
+                cardAct: 0,
+                wholesale: 0,
+                notesSum: 0
+            });
+            weeklyReport.observedDays = weeklyReport.days.length;
+            saveKey(KEYS.WEEKLY, weeklyReport);
+            renderWeeklyAll();
+            showToast('تمت إضافة صف يوم جديد للجرد الأسبوعي');
+        }
+
+        function renderWeeklyAll() {
+            document.getElementById('weekly-period-badge').textContent = `الفترة: ${weeklyReport.period}`;
+            document.getElementById('weekly-days-badge').textContent = `${weeklyReport.days.length} أيام مرصودة`;
+            document.getElementById('weekly-notice-text').textContent = weeklyReport.notice;
+
+            let totCashSys = 0;
+            let totCashAct = 0;
+            let totCardSys = 0;
+            let totCardAct = 0;
+            let totWholesale = 0;
+            let totNotes = 0;
+
+            const tbody = document.getElementById('weekly-breakdown-tbody');
+            tbody.innerHTML = weeklyReport.days.map(d => {
+                const cSys = Number(d.cashSys) || 0;
+                const cAct = Number(d.cashAct) || 0;
+                const kSys = Number(d.cardSys) || 0;
+                const kAct = Number(d.cardAct) || 0;
+                const wh = Number(d.wholesale) || 0;
+                const nt = Number(d.notesSum) || 0;
+
+                const cDiff = cAct - cSys;
+                const kDiff = kAct - kSys;
+
+                totCashSys += cSys;
+                totCashAct += cAct;
+                totCardSys += kSys;
+                totCardAct += kAct;
+                totWholesale += wh;
+                totNotes += nt;
+
+                return `
+                    <tr class="hover:bg-rayhan-50/30">
+                        <td class="py-2 px-2">
+                            <input type="text" value="${esc(d.date)}" onchange="updateWeeklyDayCell('${esc(d.id)}', 'date', this.value)" class="w-24 px-2 py-1 rounded-lg border border-slate-200 font-extrabold text-rayhan-950 text-xs">
+                        </td>
+                        <td class="py-2 px-2">
+                            <input type="number" step="0.5" value="${cSys}" onchange="updateWeeklyDayCell('${esc(d.id)}', 'cashSys', this.value)" class="w-20 px-2 py-1 rounded-lg border border-slate-200 text-xs">
+                        </td>
+                        <td class="py-2 px-2">
+                            <input type="number" step="0.5" value="${cAct}" onchange="updateWeeklyDayCell('${esc(d.id)}', 'cashAct', this.value)" class="w-20 px-2 py-1 rounded-lg border border-slate-200 font-bold text-xs">
+                        </td>
+                        <td class="py-2 px-2 font-extrabold whitespace-nowrap ${cDiff < 0 ? 'text-warda-700' : cDiff > 0 ? 'text-emerald-700' : 'text-slate-600'}">${fmtDiff(cDiff)}</td>
+                        <td class="py-2 px-2">
+                            <input type="number" step="0.5" value="${kSys}" onchange="updateWeeklyDayCell('${esc(d.id)}', 'cardSys', this.value)" class="w-20 px-2 py-1 rounded-lg border border-slate-200 text-xs">
+                        </td>
+                        <td class="py-2 px-2">
+                            <input type="number" step="0.5" value="${kAct}" onchange="updateWeeklyDayCell('${esc(d.id)}', 'cardAct', this.value)" class="w-20 px-2 py-1 rounded-lg border border-slate-200 font-bold text-xs">
+                        </td>
+                        <td class="py-2 px-2 font-extrabold whitespace-nowrap ${kDiff < 0 ? 'text-warda-700' : kDiff > 0 ? 'text-emerald-700' : 'text-slate-600'}">${fmtDiff(kDiff)}</td>
+                        <td class="py-2 px-2">
+                            <input type="number" step="0.5" value="${wh}" onchange="updateWeeklyDayCell('${esc(d.id)}', 'wholesale', this.value)" class="w-20 px-2 py-1 rounded-lg border border-slate-200 font-bold text-xs">
+                        </td>
+                        <td class="py-2 px-2">
+                            <input type="number" step="0.5" value="${nt}" onchange="updateWeeklyDayCell('${esc(d.id)}', 'notesSum', this.value)" class="w-20 px-2 py-1 rounded-lg border border-slate-200 font-extrabold text-rayhan-900 text-xs">
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const totCashDiff = totCashAct - totCashSys;
+            const totCardDiff = totCardAct - totCardSys;
+            const totAllSys = totCashSys + totCardSys;
+            const totAllAct = totCashAct + totCardAct;
+            const totAllDiff = totAllAct - totAllSys;
+
+            document.getElementById('weekly-breakdown-tfoot').innerHTML = `
+                <tr>
+                    <td class="py-2.5 px-2.5">الإجمالي</td>
+                    <td class="py-2.5 px-2.5">${fmtNum(totCashSys)} د</td>
+                    <td class="py-2.5 px-2.5">${fmtNum(totCashAct)} د</td>
+                    <td class="py-2.5 px-2.5">${fmtDiff(totCashDiff)}</td>
+                    <td class="py-2.5 px-2.5">${fmtNum(totCardSys)} د</td>
+                    <td class="py-2.5 px-2.5">${fmtNum(totCardAct)} د</td>
+                    <td class="py-2.5 px-2.5">${fmtDiff(totCardDiff)}</td>
+                    <td class="py-2.5 px-2.5">${fmtNum(totWholesale)} د</td>
+                    <td class="py-2.5 px-2.5">${fmtNum(totNotes)} د</td>
+                </tr>
+            `;
+
+            // Update Summary Cards
+            document.getElementById('w-sum-cash-sys').textContent = `${fmtNum(totCashSys)} د`;
+            document.getElementById('w-sum-cash-act').textContent = `${fmtNum(totCashAct)} د`;
+            document.getElementById('w-sum-cash-diff').textContent = fmtDiff(totCashDiff);
+
+            document.getElementById('w-sum-card-sys').textContent = `${fmtNum(totCardSys)} د`;
+            document.getElementById('w-sum-card-act').textContent = `${fmtNum(totCardAct)} د`;
+            document.getElementById('w-sum-card-diff').textContent = fmtDiff(totCardDiff);
+
+            document.getElementById('w-sum-all-sys').textContent = `${fmtNum(totAllSys)} د`;
+            document.getElementById('w-sum-all-act').textContent = `${fmtNum(totAllAct)} د`;
+            document.getElementById('w-sum-all-diff').textContent = fmtDiff(totAllDiff);
+
+            document.getElementById('w-sum-wholesale').textContent = `${fmtNum(totWholesale)} د`;
+            document.getElementById('w-sum-shisha').textContent = fmtNum(weeklyReport.wholesaleShishaCount || 174);
+            document.getElementById('w-sum-notes').textContent = `${fmtNum(totNotes)} د`;
+
+            // Wholesale Items Table
+            document.getElementById('weekly-items-tbody').innerHTML = weeklyReport.items.map((it, idx) => {
+                const lastRow = idx === weeklyReport.items.length - 1;
+                return `
+                    <tr class="${lastRow ? 'bg-rayhan-50 font-extrabold text-rayhan-950' : ''}">
+                        <td class="py-2.5 px-2.5">${esc(it.name)}</td>
+                        <td class="py-2.5 px-2.5 whitespace-nowrap">${esc(it.qty)}</td>
+                        <td class="py-2.5 px-2.5 text-xs text-slate-600">${esc(it.dates)}</td>
+                        <td class="py-2.5 px-2.5 whitespace-nowrap font-extrabold">${esc(it.value)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Notes & Obligations Table
+            document.getElementById('weekly-notes-tbody').innerHTML = weeklyReport.notesLog.map(n => `
+                <tr class="hover:bg-rayhan-50/30">
+                    <td class="py-2.5 px-2.5 font-extrabold text-rayhan-950 whitespace-nowrap">${esc(n.date)}</td>
+                    <td class="py-2.5 px-2.5 text-slate-700">${esc(n.text)}</td>
+                    <td class="py-2.5 px-2.5 font-extrabold text-warda-700 whitespace-nowrap">${esc(n.sum)}</td>
+                </tr>
+            `).join('');
+
+            // Audit Notes
+            document.getElementById('weekly-audit-container').innerHTML = weeklyReport.audit.map(line => `
+                <div class="p-3 rounded-xl bg-rayhan-50/70 border border-rayhan-100">• ${esc(line)}</div>
+            `).join('');
+        }
+
+        // =====================================================================
+        // PDF / PRINT EXPORT (PER-DAY & WEEKLY)
+        // =====================================================================
+        function printBadgeMarkup() {
+            return `
+                <div style="display:inline-flex;align-items:center;gap:8px;background:#24083d;color:#ffffff;padding:5px 10px;border-radius:10px;border:1px solid #ec4899;">
+                    <svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="16" cy="16" r="14.5" fill="#4a1575" stroke="#ec4899" stroke-width="1.5"/>
+                        <path d="M7.5 21.5C7.5 15.5 11.5 12 16 12.5C14.5 17.5 11.5 21.5 7.5 21.5Z" fill="#ffffff" fill-opacity="0.92"/>
+                        <path d="M19.5 8.5C16 8.5 13.5 11 13.5 14.5C13.5 18 16.5 20.8 19.5 22.8C22.5 20.8 25.5 18 25.5 14.5C25.5 11 23 8.5 19.5 8.5Z" fill="#fbcfe8"/>
+                        <path d="M19.5 11C17.6 11 16.2 12.4 16.2 14.3C16.2 16.3 17.8 18 19.5 19.3C21.2 18 22.8 16.3 22.8 14.3C22.8 12.4 21.4 11 19.5 11Z" fill="#ec4899"/>
+                        <path d="M16 12.5V25.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                    <div style="text-align:right;line-height:1.2;">
+                        <div style="font-size:12px;font-weight:800;">وردة الريحان</div>
+                        <div style="font-size:9px;color:#fbcfe8;">لمواد التنظيف والبلاستيك والمنزلية</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function exportDayPDF(recordId) {
+            const item = dailyList.find(d => d.id === recordId);
+            if (!item) {
+                showToast('السجل غير موجود');
+                return;
+            }
+            const m = computeDailyMetrics(item);
+            const area = document.getElementById('print-area');
+
+            area.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #4a1575;padding-bottom:12px;margin-bottom:16px;">
+                    <div>
+                        ${printBadgeMarkup()}
+                        <h1 style="margin:8px 0 2px;font-size:18px;font-weight:800;color:#24083d;">فاتورة الإغلاق اليومي — وردة الريحان لمواد التنظيف والبلاستيك والمنزلية</h1>
+                        <p style="margin:0;font-size:12px;font-weight:700;color:#e11d74;">تقرير إقفال الصندوق والمبيعات اليومية</p>
+                    </div>
+                    <div style="background:#faf7fc;border:1px solid #e9d5ff;padding:8px 12px;border-radius:10px;font-size:11.5px;">
+                        <div><strong>التاريخ:</strong> ${esc(item.date)}</div>
+                        <div><strong>الكاشير:</strong> ${esc(item.cashier)}</div>
+                    </div>
+                </div>
+
+                <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px;">
+                    <thead>
+                        <tr style="background:#f3e8ff;color:#24083d;">
+                            <th style="border:1px solid #d8b4fe;padding:8px;text-align:right;">البند</th>
+                            <th style="border:1px solid #d8b4fe;padding:8px;text-align:right;">المنظومة</th>
+                            <th style="border:1px solid #d8b4fe;padding:8px;text-align:right;">الفعلي</th>
+                            <th style="border:1px solid #d8b4fe;padding:8px;text-align:right;">الفرق</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="border:1px solid #e5e7eb;padding:8px;font-weight:700;">الكاش</td>
+                            <td style="border:1px solid #e5e7eb;padding:8px;">${fmtNum(m.cashSys)} د</td>
+                            <td style="border:1px solid #e5e7eb;padding:8px;font-weight:700;">${fmtNum(m.cashAct)} د</td>
+                            <td style="border:1px solid #e5e7eb;padding:8px;font-weight:800;">${fmtDiff(m.cashDiff)}</td>
+                        </tr>
+                        <tr>
+                            <td style="border:1px solid #e5e7eb;padding:8px;font-weight:700;">البطاقة</td>
+                            <td style="border:1px solid #e5e7eb;padding:8px;">${fmtNum(m.cardSys)} د</td>
+                            <td style="border:1px solid #e5e7eb;padding:8px;font-weight:700;">${fmtNum(m.cardAct)} د</td>
+                            <td style="border:1px solid #e5e7eb;padding:8px;font-weight:800;">${fmtDiff(m.cardDiff)}</td>
+                        </tr>
+                        <tr style="background:#fdf4f9;font-weight:800;">
+                            <td style="border:1px solid #e5e7eb;padding:8px;">الإجمالي</td>
+                            <td style="border:1px solid #e5e7eb;padding:8px;">${fmtNum(m.sysTotal)} د</td>
+                            <td style="border:1px solid #e5e7eb;padding:8px;">${fmtNum(m.actTotal)} د</td>
+                            <td style="border:1px solid #e5e7eb;padding:8px;">${fmtDiff(m.cashDiff + m.cardDiff)}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px;">
+                    <tbody>
+                        <tr>
+                            <td style="border:1px solid #e5e7eb;padding:7px;background:#faf7fc;font-weight:700;width:25%;">الحوالات: ${fmtNum(m.transfers)} د</td>
+                            <td style="border:1px solid #e5e7eb;padding:7px;background:#faf7fc;font-weight:700;width:25%;">المصروفات/الديون: ${fmtNum(m.expenses)} د</td>
+                            <td style="border:1px solid #e5e7eb;padding:7px;background:#faf7fc;font-weight:700;width:25%;">الإضافات: ${fmtNum(m.additions)} د</td>
+                            <td style="border:1px solid #e5e7eb;padding:7px;background:#fdf4f9;font-weight:800;width:25%;">النقدية المسلمة باليد: ${fmtNum(m.handCash)} د</td>
+                        </tr>
+                        <tr>
+                            <td colspan="4" style="border:1px solid #e5e7eb;padding:8px;font-weight:800;color:#24083d;">الصافي الكلي: ${fmtNum(m.netTotal)} د</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div style="border:1px solid #e5e7eb;border-radius:8px;padding:10px;font-size:12px;margin-bottom:26px;">
+                    <strong>الملاحظات:</strong>
+                    <div style="margin-top:4px;color:#374151;">${esc(item.notes || 'لا توجد ملاحظات.')}</div>
+                </div>
+
+                <div style="display:flex;justify-content:space-between;font-size:12px;padding-top:12px;border-top:1px dashed #9ca3af;">
+                    <div>توقيع الكاشير: ________________________</div>
+                    <div>توقيع صاحب المحل: ________________________</div>
+                </div>
+            `;
+
+            window.print();
+        }
+
+        function exportWeeklyPDF() {
+            let totCashSys = 0;
+            let totCashAct = 0;
+            let totCardSys = 0;
+            let totCardAct = 0;
+            let totWh = 0;
+            let totNotes = 0;
+
+            const rowsHtml = weeklyReport.days.map(d => {
+                const cSys = Number(d.cashSys) || 0;
+                const cAct = Number(d.cashAct) || 0;
+                const kSys = Number(d.cardSys) || 0;
+                const kAct = Number(d.cardAct) || 0;
+                const wh = Number(d.wholesale) || 0;
+                const nt = Number(d.notesSum) || 0;
+
+                totCashSys += cSys;
+                totCashAct += cAct;
+                totCardSys += kSys;
+                totCardAct += kAct;
+                totWh += wh;
+                totNotes += nt;
+
+                return `
+                    <tr>
+                        <td style="border:1px solid #e5e7eb;padding:5px;font-weight:700;">${esc(d.date)}</td>
+                        <td style="border:1px solid #e5e7eb;padding:5px;">${fmtNum(cSys)}</td>
+                        <td style="border:1px solid #e5e7eb;padding:5px;">${fmtNum(cAct)}</td>
+                        <td style="border:1px solid #e5e7eb;padding:5px;">${fmtDiff(cAct - cSys)}</td>
+                        <td style="border:1px solid #e5e7eb;padding:5px;">${fmtNum(kSys)}</td>
+                        <td style="border:1px solid #e5e7eb;padding:5px;">${fmtNum(kAct)}</td>
+                        <td style="border:1px solid #e5e7eb;padding:5px;">${fmtDiff(kAct - kSys)}</td>
+                        <td style="border:1px solid #e5e7eb;padding:5px;">${fmtNum(wh)}</td>
+                        <td style="border:1px solid #e5e7eb;padding:5px;">${fmtNum(nt)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const cDiff = totCashAct - totCashSys;
+            const kDiff = totCardAct - totCardSys;
+            const allSys = totCashSys + totCardSys;
+            const allAct = totCashAct + totCardAct;
+            const allDiff = allAct - allSys;
+
+            const area = document.getElementById('print-area');
+            area.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #4a1575;padding-bottom:10px;margin-bottom:12px;">
+                    <div>
+                        ${printBadgeMarkup()}
+                        <h1 style="margin:6px 0 2px;font-size:17px;font-weight:800;color:#24083d;">تقرير الجرد المالي الأسبوعي المجمع — وردة الريحان لمواد التنظيف</h1>
+                        <p style="margin:0;font-size:11.5px;font-weight:700;color:#e11d74;">الفترة: ${esc(weeklyReport.period)} • عدد الأيام المرصودة: ${weeklyReport.days.length} أيام</p>
+                    </div>
+                    <div style="background:#faf7fc;border:1px solid #e9d5ff;padding:7px 11px;border-radius:10px;font-size:11px;">
+                        <div><strong>مجموع الملاحظات:</strong> ${fmtNum(totNotes)} د</div>
+                        <div><strong>الجملة:</strong> ${fmtNum(totWh)} د (${weeklyReport.wholesaleShishaCount} شيشة)</div>
+                    </div>
+                </div>
+
+                <p style="font-size:10.5px;color:#4b5563;margin:0 0 10px;">${esc(weeklyReport.notice)}</p>
+
+                <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:12px;">
+                    <thead>
+                        <tr style="background:#f3e8ff;color:#24083d;">
+                            <th style="border:1px solid #d8b4fe;padding:6px;text-align:right;">الملخص الإجمالي</th>
+                            <th style="border:1px solid #d8b4fe;padding:6px;text-align:right;">المنظومة</th>
+                            <th style="border:1px solid #d8b4fe;padding:6px;text-align:right;">الفعلي</th>
+                            <th style="border:1px solid #d8b4fe;padding:6px;text-align:right;">الفرق</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="border:1px solid #e5e7eb;padding:5px;font-weight:700;">إجمالي الكاش</td>
+                            <td style="border:1px solid #e5e7eb;padding:5px;">${fmtNum(totCashSys)} د</td>
+                            <td style="border:1px solid #e5e7eb;padding:5px;">${fmtNum(totCashAct)} د</td>
+                            <td style="border:1px solid #e5e7eb;padding:5px;font-weight:800;">${fmtDiff(cDiff)}</td>
+                        </tr>
+                        <tr>
+                            <td style="border:1px solid #e5e7eb;padding:5px;font-weight:700;">إجمالي البطاقة</td>
+                            <td style="border:1px solid #e5e7eb;padding:5px;">${fmtNum(totCardSys)} د</td>
+                            <td style="border:1px solid #e5e7eb;padding:5px;">${fmtNum(totCardAct)} د</td>
+                            <td style="border:1px solid #e5e7eb;padding:5px;font-weight:800;">${fmtDiff(kDiff)}</td>
+                        </tr>
+                        <tr style="background:#fdf4f9;font-weight:800;">
+                            <td style="border:1px solid #e5e7eb;padding:5px;">الإجمالي العام (كاش + بطاقة)</td>
+                            <td style="border:1px solid #e5e7eb;padding:5px;">${fmtNum(allSys)} د</td>
+                            <td style="border:1px solid #e5e7eb;padding:5px;">${fmtNum(allAct)} د</td>
+                            <td style="border:1px solid #e5e7eb;padding:5px;">${fmtDiff(allDiff)}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table style="width:100%;border-collapse:collapse;font-size:10px;margin-bottom:12px;">
+                    <thead>
+                        <tr style="background:#f3e8ff;">
+                            <th style="border:1px solid #d8b4fe;padding:5px;">التاريخ</th>
+                            <th style="border:1px solid #d8b4fe;padding:5px;">كاش منظومة</th>
+                            <th style="border:1px solid #d8b4fe;padding:5px;">كاش فعلي</th>
+                            <th style="border:1px solid #d8b4fe;padding:5px;">فرق الكاش</th>
+                            <th style="border:1px solid #d8b4fe;padding:5px;">بطاقة منظومة</th>
+                            <th style="border:1px solid #d8b4fe;padding:5px;">بطاقة فعلي</th>
+                            <th style="border:1px solid #d8b4fe;padding:5px;">فرق البطاقة</th>
+                            <th style="border:1px solid #d8b4fe;padding:5px;">الجملة</th>
+                            <th style="border:1px solid #d8b4fe;padding:5px;">الملاحظات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rowsHtml}
+                        <tr style="background:#f3e8ff;font-weight:800;">
+                            <td style="border:1px solid #d8b4fe;padding:5px;">الإجمالي</td>
+                            <td style="border:1px solid #d8b4fe;padding:5px;">${fmtNum(totCashSys)}</td>
+                            <td style="border:1px solid #d8b4fe;padding:5px;">${fmtNum(totCashAct)}</td>
+                            <td style="border:1px solid #d8b4fe;padding:5px;">${fmtDiff(cDiff)}</td>
+                            <td style="border:1px solid #d8b4fe;padding:5px;">${fmtNum(totCardSys)}</td>
+                            <td style="border:1px solid #d8b4fe;padding:5px;">${fmtNum(totCardAct)}</td>
+                            <td style="border:1px solid #d8b4fe;padding:5px;">${fmtDiff(kDiff)}</td>
+                            <td style="border:1px solid #d8b4fe;padding:5px;">${fmtNum(totWh)}</td>
+                            <td style="border:1px solid #d8b4fe;padding:5px;">${fmtNum(totNotes)}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table style="width:100%;border-collapse:collapse;font-size:10px;margin-bottom:12px;">
+                    <thead>
+                        <tr style="background:#fce7f3;">
+                            <th style="border:1px solid #f9a8d4;padding:5px;text-align:right;">الصنف (الجملة)</th>
+                            <th style="border:1px solid #f9a8d4;padding:5px;text-align:right;">الكمية</th>
+                            <th style="border:1px solid #f9a8d4;padding:5px;text-align:right;">التفصيل</th>
+                            <th style="border:1px solid #f9a8d4;padding:5px;text-align:right;">القيمة</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${weeklyReport.items.map(it => `
+                            <tr>
+                                <td style="border:1px solid #e5e7eb;padding:5px;font-weight:700;">${esc(it.name)}</td>
+                                <td style="border:1px solid #e5e7eb;padding:5px;">${esc(it.qty)}</td>
+                                <td style="border:1px solid #e5e7eb;padding:5px;">${esc(it.dates)}</td>
+                                <td style="border:1px solid #e5e7eb;padding:5px;font-weight:700;">${esc(it.value)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+
+                <table style="width:100%;border-collapse:collapse;font-size:10px;margin-bottom:10px;">
+                    <thead>
+                        <tr style="background:#f3e8ff;">
+                            <th style="border:1px solid #d8b4fe;padding:5px;text-align:right;">التاريخ</th>
+                            <th style="border:1px solid #d8b4fe;padding:5px;text-align:right;">الملاحظات والالتزامات اليومية</th>
+                            <th style="border:1px solid #d8b4fe;padding:5px;text-align:right;">المجموع</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${weeklyReport.notesLog.map(n => `
+                            <tr>
+                                <td style="border:1px solid #e5e7eb;padding:5px;font-weight:700;">${esc(n.date)}</td>
+                                <td style="border:1px solid #e5e7eb;padding:5px;">${esc(n.text)}</td>
+                                <td style="border:1px solid #e5e7eb;padding:5px;font-weight:700;">${esc(n.sum)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+
+                <div style="font-size:10px;color:#374151;border-top:1px solid #e5e7eb;padding-top:8px;">
+                    ${weeklyReport.audit.map(a => `<div style="margin-bottom:4px;">• ${esc(a)}</div>`).join('')}
+                </div>
+            `;
+
+            window.print();
+        }
+
+        // =====================================================================
+        // STARTUP
+        // =====================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCompactLogos();
+            initAuthSystem();
+            initDailySection();
+            initWeeklySection();
+        });
+    </script>
+</body>
+</html>
